@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site Vault</title>
+<style>
+:root{--bg:#15171c;--card:#1a2340;--ink:#e6e9f2;--mute:#9097ab;--line:#2c3656;--acc:#5b7cff;--ok:#4cc794;--bad:#ff7d95;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--acc);color:#0d1226;border-color:var(--acc)}
+form.add{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:18px}
+form.add .full{grid-column:1/-1}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0d1226;border:0;border-radius:8px;padding:9px 16px;font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 12px;border-radius:999px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ca,var(--acc));border-color:var(--ca,var(--acc));color:var(--ct,#0d1226)}
+.chip[style]{border-color:var(--ca)}
+.cat{--ca:var(--acc);--cb:var(--card);margin-bottom:22px}
+.cat h2{font-size:1.15rem;margin:0 0 8px;display:flex;justify-content:space-between;border-bottom:2px solid var(--ch,var(--ca));padding-bottom:4px}
+.cat h2 span{color:var(--mute);font-weight:400;font-size:.9rem}
+.site{background:var(--cb,var(--card));border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.site.ok{border-left-color:var(--ok)}.site.dead{border-left-color:var(--bad)}.site.new{border-left-color:var(--ca,var(--line))}
+.info{flex:1 1 220px;min-width:0}
+.info a{color:var(--ca,var(--acc));font-weight:600;text-decoration:none;word-break:break-all}
+.info small{display:block;color:var(--mute);word-break:break-all}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sm{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:7px;padding:4px 10px;font-size:.85rem}
+.sm.g{color:var(--ok);border-color:var(--ok)}.sm.r{color:var(--bad);border-color:var(--bad)}
+.badge{font-size:.8rem;color:var(--ok);font-weight:600}
+.reason{color:var(--bad);font-size:.9rem;width:100%}
+.empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:400px;display:grid;gap:10px}
+.box h3{margin:0}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.err{color:var(--bad);margin:0;font-size:.95rem}
+.wrap{position:relative}
+.ver{position:absolute;top:22px;right:16px;font-size:.8rem;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.post{margin:0 0 18px;max-width:640px}
+.when{color:var(--mute);font-size:.85rem;margin:0 0 4px 14px}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:14px 16px}
+.bub h3{margin:0 0 6px;font-size:1.25rem;letter-spacing:-.01em}
+.bub p{margin:0;white-space:pre-wrap;word-break:break-word}
+.bub a{color:var(--acc)}
+.bub .sm{margin-top:10px}
+.cat h2{color:var(--ch,var(--ca));align-items:center}
+.cpanel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--cb);border:1px dashed var(--ca);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:.9rem}
+.cpanel input{width:44px;height:32px;padding:2px;cursor:pointer}
+.site .sm:not(.g):not(.r),.cpanel,.cpanel .sm{color:var(--ci,var(--ink))}
+.foot{margin-top:30px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="ver">V1.0.0</span><h1>Site Vault</h1>
+  <p class="sub">Save sites by category, flag what works, and archive what doesn’t.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tVault" aria-selected="true">Vault <span id="nV"></span></button>
+    <button class="tab" role="tab" id="tArch" aria-selected="false">Archive <span id="nA"></span></button>
+    <button class="tab" role="tab" id="tRes" aria-selected="false">Resources</button>
+  </div>
+
+  <div id="vaultView">
+    <form class="add" id="addForm">
+      <input id="url" placeholder="Website address, e.g. example.com" required>
+      
+      <input id="cat" list="cats" placeholder="Category, e.g. opium" required>
+      <datalist id="cats"></datalist>
+      <p class="err full" id="err" role="alert" hidden></p>
+      <button class="btn full" type="submit">Add to vault</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div id="vault"></div>
+  </div>
+
+  <div id="resView" hidden>
+    <form class="add" id="resForm">
+      <input class="full" id="rt" placeholder="Title" required>
+      <textarea class="full" id="rc" rows="3" placeholder="Details" required></textarea>
+      <button class="btn full" type="submit">Post resource</button>
+    </form>
+    <div id="res"></div>
+  </div>
+  <div id="archView" hidden>
+    <div id="arch"></div>
+  </div>
+
+  <div class="foot">
+    <button class="sm" id="exp">Download backup</button>
+    <label class="sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".json" hidden></label>
+    <label class="sm" style="cursor:pointer">Merge backup<input type="file" id="mrg" accept=".json" hidden></label>
+    <p class="sub" id="msg" role="status" style="flex-basis:100%;margin:0"></p>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box" role="dialog" aria-labelledby="mh">
+    <h3 id="mh">Why isn’t it working?</h3>
+    <select id="why">
+      <option>Page times out</option><option>Terminated</option><option>Closed</option>
+      <option>Moved or new address</option><option>Blocked or banned</option><option>Other</option>
+    </select>
+    <textarea id="note" rows="2" placeholder="Extra details (optional)"></textarea>
+    <div class="row"><button class="sm" id="cancel">Cancel</button><button class="btn" id="move">Move to archive</button></div>
+  </div>
+</div>
+
+<script>
+var KEY="site-vault-v1",CK="site-vault-colors-v1",sites=[],filter="All",pending=null,colors={},open={};
+/* Preset themes: key = category name in lowercase, letters and numbers only. a = accent, b = dark background. Add new presets here. */
+var PRESETS={cherri:{a:"#ff5fa2",b:"#2a0f3d"},opium:{a:"#e8e8e8",b:"#0b0b0b"},tungtung:{a:"#e0843a",b:"#3b2314"},
+ fern:{a:"#9caf88",b:"#2b2f2d"},p2p:{a:"#ffffff",b:"#b3380a"},helium:{a:"#a06cd5",b:"#22232a"},nebuli:{a:"#e43bb4",b:"#0a0a0a"},
+ xylora:{a:"#8ff0c0",b:"#123524"},beez:{a:"#9c5f2c",b:"#d8b98a"},aeos:{a:"#e6e3f2",b:"#5f626d"},nexora:{a:"#ffc48a",b:"#a34a0f"},
+ lucide:{a:"#f7f7f7",b:"#000000"},koopbin:{a:"#0a0a0a",b:"#f7f7f7"},rammerhead:{a:"#d9bf77",b:"#2a2a2e"}};
+/* Names with special capitalization: key = lowercase letters and numbers only. */
+var SPECIAL={p2p:"P2P"};
+function load(){try{var r=localStorage.getItem(KEY);if(r)sites=JSON.parse(r)||[]}catch(e){sites=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sites))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(u){u=u.trim();return /^https?:\/\//i.test(u)?u:"https://"+u}
+function key(u){try{var x=new URL(u);return x.hostname.replace(/^www\./,"").toLowerCase()+x.pathname.replace(/\/+$/,"")+x.search+x.hash}catch(e){return u.toLowerCase()}}
+function cats(list){var s={};list.forEach(function(x){s[x.cat]=1});return Object.keys(s).sort(function(a,b){return a.localeCompare(b)})}
+function render(){
+  var v=sites.filter(function(s){return s.status!=="dead"}),a=sites.filter(function(s){return s.status==="dead"});
+  document.getElementById("nV").textContent="("+v.length+")";document.getElementById("nA").textContent="("+a.length+")";
+  var all=cats(v);if(filter!=="All"&&all.indexOf(filter)<0)filter="All";
+  document.getElementById("cats").innerHTML=cats(sites).map(function(c){return'<option value="'+esc(c)+'">'}).join("");
+  document.getElementById("chips").innerHTML=["All"].concat(all).map(function(c){return'<button class="chip" aria-pressed="'+(c===filter)+'" data-c="'+esc(c)+'"'+(pal(c)?' style="--ca:'+hc(pal(c))+';--ct:'+(lum(hc(pal(c)))>.2?"#0d1226":"#fff")+'"':'')+'>'+esc(c)+'</button>'}).join("");
+  var out="";
+  all.filter(function(c){return filter==="All"||c===filter}).forEach(function(c){
+    var items=v.filter(function(s){return s.cat===c});
+    var p=pal(c);out+='<section class="cat"'+(p?' style="'+sty(p)+'"':'')+'><h2><b>'+esc(c)+'</b><span>'+items.length+' <button class="sm" data-a="pal" data-k="'+esc(c)+'">Colors</button></span></h2>'+(open[c]?panel(c):'')+items.map(function(s){
+      var ok=s.status==="ok";
+      return'<div class="site '+(ok?"ok":"new")+'"><div class="info"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.url.replace(/^https?:\/\//i,""))+'</a></div><div class="acts">'+
+      (ok?'<span class="badge">Working</span>':'<button class="sm g" data-a="ok" data-id="'+s.id+'">Working</button>')+
+      '<button class="sm r" data-a="bad" data-id="'+s.id+'">Not working</button><button class="sm" data-a="del" data-id="'+s.id+'">Delete</button></div></div>'}).join("")+'</section>'});
+  document.getElementById("vault").innerHTML=out||'<div class="empty">Nothing here yet. Add your first website above.</div>';
+  document.getElementById("arch").innerHTML=a.length?a.map(function(s){
+    return'<div class="site dead"><div class="info"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.url.replace(/^https?:\/\//i,""))+'</a><small>'+esc(s.cat)+'</small></div><div class="acts"><button class="sm g" data-a="restore" data-id="'+s.id+'">Restore</button><button class="sm" data-a="del" data-id="'+s.id+'">Delete</button></div><div class="reason">'+esc(s.reason)+(s.note?': '+esc(s.note):'')+'</div></div>'}).join(""):'<div class="empty">The archive is empty. Sites flagged as not working land here.</div>';
+}
+function find(id){return sites.filter(function(s){return s.id===id})[0]}
+document.getElementById("addForm").onsubmit=function(e){e.preventDefault();
+  var u=norm(document.getElementById("url").value),c=capCat(document.getElementById("cat").value),er=document.getElementById("err");if(!c)return;
+  var k=key(u),d=sites.filter(function(x){return key(x.url)===k})[0];
+  if(d){er.textContent="That link already exists "+(d.status==="dead"?"in the archive":"in the vault under “"+d.cat+"”")+".";er.hidden=false;return}
+  er.hidden=true;
+  sites.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),url:u,cat:c,status:"new"});
+  save();e.target.reset();document.getElementById("cat").value=c;document.getElementById("url").focus();render()};
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.c){filter=t.dataset.c;render();return}
+  var id=t.dataset.id,a=t.dataset.a;if(!a)return;if(a==="rdel"){resources=resources.filter(function(x){return x.id!==id});saveR();renderRes();return}if(a==="pal"){open[t.dataset.k]=!open[t.dataset.k];render();return}if(a==="rst"){delete colors[kk(t.dataset.k)];saveC();render();return}if(a==="def"){colors[kk(t.dataset.k)]={a:"#5b7cff",b:"#1a2340"};saveC();render();return}var s=find(id);if(!s)return;
+  if(a==="ok"){s.status="ok";save();render()}
+  else if(a==="bad"){pending=id;document.getElementById("note").value="";document.getElementById("modal").classList.add("open")}
+  else if(a==="restore"){s.status="new";delete s.reason;delete s.note;save();render()}
+  else if(a==="del"){sites=sites.filter(function(x){return x.id!==id});save();render()}
+});
+document.getElementById("cancel").onclick=function(){document.getElementById("modal").classList.remove("open")};
+document.getElementById("move").onclick=function(){var s=find(pending);if(s){s.status="dead";s.reason=document.getElementById("why").value;s.note=document.getElementById("note").value.trim();save()}
+  document.getElementById("modal").classList.remove("open");render()};
+function tab(n){["vault","arch","res"].forEach(function(x,i){document.getElementById(x+"View").hidden=i!==n});
+  var v=n===0;document.getElementById("tRes").setAttribute("aria-selected",n===2);
+  document.getElementById("tVault").setAttribute("aria-selected",v);document.getElementById("tArch").setAttribute("aria-selected",n===1)}
+document.getElementById("tVault").onclick=function(){tab(0)};
+document.getElementById("tArch").onclick=function(){tab(1)};
+document.getElementById("tRes").onclick=function(){tab(2)};
+document.getElementById("exp").onclick=function(){var b=new Blob([JSON.stringify({sites:sites,colors:colors,resources:resources},null,2)],{type:"application/json"});
+  var l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="site-vault-backup.json";l.click()};
+document.getElementById("imp").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);var arr=Array.isArray(d)?d:d.sites;if(Array.isArray(arr)){sites=arr;sites.forEach(function(s){s.cat=capCat(s.cat||"")});if(d.colors&&typeof d.colors==="object"&&!Array.isArray(d.colors)){colors=d.colors;saveC()}if(Array.isArray(d.resources)){resources=d.resources.filter(okr);saveR()}save();render();renderRes()}}catch(x){}};r.readAsText(f)};
+function kk(c){return c.toLowerCase().replace(/[^a-z0-9]/g,"")}
+function okc(p){return !!p&&/^#[0-9a-f]{6}$/i.test(p.a)&&/^#[0-9a-f]{6}$/i.test(p.b)}
+function pal(c){var k=kk(c),p=colors[k];if(okc(p))return p;p=PRESETS[k];return okc(p)?p:null}
+function loadC(){try{var r=localStorage.getItem(CK);if(r){var o=JSON.parse(r);if(o&&typeof o==="object")colors=o}}catch(e){colors={}}}
+function saveC(){try{localStorage.setItem(CK,JSON.stringify(colors))}catch(e){}}
+function panel(c){var p=pal(c)||{a:"#5b7cff",b:"#1a2340"},k=esc(c);return'<div class="cpanel">Accent <input type="color" class="cpick" data-k="'+k+'" data-p="a" value="'+p.a+'"> Background <input type="color" class="cpick" data-k="'+k+'" data-p="b" value="'+p.b+'"> <button class="sm" data-a="rst" data-k="'+k+'">Reset colors</button> <button class="sm" data-a="def" data-k="'+k+'">Default navy</button></div>'}
+document.addEventListener("input",function(e){var t=e.target;if(!t.classList.contains("cpick"))return;
+  var k=kk(t.dataset.k),cur=pal(t.dataset.k)||{a:"#5b7cff",b:"#1a2340"};
+  colors[k]={a:cur.a,b:cur.b};colors[k][t.dataset.p]=t.value;saveC();
+  var sec=t.closest(".cat");sec.setAttribute("style",sty(colors[k]))});
+document.getElementById("mrg").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var m=document.getElementById("msg");try{
+  var d=JSON.parse(r.result),arr=Array.isArray(d)?d:d.sites;if(!Array.isArray(arr))throw 0;
+  var add=0,arc=0,col=0,rad=0,idx={};
+  sites.forEach(function(s){idx[key(s.url)]=s});
+  arr.forEach(function(n){
+   if(!n||typeof n.url!=="string"||!n.url)return;
+   var k=key(n.url),o=idx[k];
+   if(!o){var c=capCat(n.cat||"");if(!c)return;
+    var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),url:n.url,cat:c,status:n.status==="dead"?"dead":(n.status==="ok"?"ok":"new")};
+    if(s.status==="dead"){s.reason=n.reason||"";s.note=n.note||""}
+    sites.push(s);idx[k]=s;add++}
+   else if(o.status!=="dead"&&n.status==="dead"){o.status="dead";o.reason=n.reason||"";o.note=n.note||"";arc++}
+  });
+  if(!Array.isArray(d)&&d.colors&&typeof d.colors==="object"){Object.keys(d.colors).forEach(function(k){if(!colors[k]&&okc(d.colors[k])){colors[k]={a:d.colors[k].a,b:d.colors[k].b};col++}})}
+  if(!Array.isArray(d)&&Array.isArray(d.resources)){d.resources.forEach(function(x){if(okr(x)&&!resources.some(function(y){return y.id===x.id})){resources.push({id:x.id,t:x.t,title:x.title,body:x.body});rad++}})}
+  saveR();renderRes();save();saveC();render();
+  m.textContent="Merged: "+add+" new, "+arc+" moved to the archive, "+col+" category colors and "+rad+" resources added.";
+ }catch(x){m.textContent="That file couldn’t be merged. Choose a Site Vault backup (.json)."}};
+ e.target.value="";r.readAsText(f)};
+var RK="site-vault-resources-v1",resources=[];
+/* Built-in resources: shown for everyone. Add new ones here. t = date and time, dateOnly = show the date without a time. */
+var BUILTIN=[{id:"b1",t:"2026-12-05T12:00:00",dateOnly:true,title:"Site Vault links",body:"Vercel deployment link: coming soon.\nRaw HTML file: coming soon."}];
+function okr(x){return !!x&&typeof x.title==="string"&&typeof x.body==="string"&&typeof x.t==="string"&&typeof x.id==="string"}
+function loadR(){try{var r=localStorage.getItem(RK);if(r){var a=JSON.parse(r);if(Array.isArray(a))resources=a.filter(okr)}}catch(e){resources=[]}}
+function saveR(){try{localStorage.setItem(RK,JSON.stringify(resources))}catch(e){}}
+function fmt(p){var d=new Date(p.t);if(isNaN(d))return"";return p.dateOnly?d.toLocaleDateString(undefined,{dateStyle:"medium"}):d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}
+function linkify(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')}
+function renderRes(){var all=BUILTIN.map(function(b){return{id:b.id,t:b.t,dateOnly:b.dateOnly,title:b.title,body:b.body,fixed:true}}).concat(resources);
+ all.sort(function(a,b){return new Date(b.t)-new Date(a.t)});
+ document.getElementById("res").innerHTML=all.map(function(p){return'<div class="post"><p class="when">'+esc(fmt(p))+'</p><div class="bub"><h3>'+esc(p.title)+'</h3><p>'+linkify(p.body)+'</p>'+(p.fixed?'':'<button class="sm" data-a="rdel" data-id="'+esc(p.id)+'">Delete</button>')+'</div></div>'}).join("")}
+document.getElementById("resForm").onsubmit=function(e){e.preventDefault();var t=document.getElementById("rt").value.trim(),b=document.getElementById("rc").value.trim();if(!t||!b)return;
+ resources.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:new Date().toISOString(),title:t,body:b});saveR();e.target.reset();renderRes()};
+function lum(h){var r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;function f(c){return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function hc(p){return lum(p.a)<.2?p.b:p.a}
+function sty(p){var s="--ca:"+p.a+";--cb:"+p.b+";--ch:"+hc(p);if(lum(p.b)>.2)s+=";--ci:#14182b;--mute:#4a5068;--ok:#0f7a4f;--bad:#b3283f";return s}
+function capCat(s){var n=String(s).trim().split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()}).join(" ");return SPECIAL[kk(n)]||n}
+load();sites.forEach(function(s){s.cat=capCat(s.cat||"")});save();loadC();loadR();render();renderRes();
+</script>
+</body>
+</html>
